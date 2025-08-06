@@ -1,0 +1,228 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>3D Premium Toggle Switch</title>
+  <style>
+    :root {
+      --bg-dark: radial-gradient(circle at center, #121212 0%, #000 100%);
+      --bg-light: #f2f2f2;
+      --frame-color: #ffae42;
+    }
+
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      background: var(--bg-dark);
+      font-family: 'Segoe UI', sans-serif;
+      height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      transition: background 0.6s cubic-bezier(0.4, 0, 0.2, 1);
+      overflow: hidden;
+    }
+
+    body.light-mode {
+      background: var(--bg-light);
+    }
+
+    .toggle-container {
+      width: 180px;
+      height: 95px;
+      background: linear-gradient(145deg, #2a2a2a, #1a1a1a);
+      border-radius: 60px;
+      position: relative;
+      box-shadow:
+        inset -8px -8px 20px rgba(255,255,255,0.06),
+        inset 8px 8px 25px rgba(0,0,0,0.9),
+        0 20px 45px rgba(0,0,0,0.95);
+      cursor: pointer;
+      transition: all 0.5s ease;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 22px;
+      overflow: hidden;
+    }
+
+    .toggle-container::before {
+      content: "";
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      border-radius: inherit;
+      background: linear-gradient(120deg, rgba(255,255,255,0.06), rgba(0,0,0,0.15));
+      z-index: 0;
+    }
+
+    .toggle-container.on {
+      background: linear-gradient(145deg, #e0ffe0, #b5fbb5);
+      box-shadow:
+        inset -5px -5px 12px rgba(0,255,0,0.1),
+        inset 5px 5px 20px rgba(0,255,0,0.35),
+        0 0 65px rgba(0,255,0,0.5);
+    }
+
+    .slider {
+      position: absolute;
+      top: 50%;
+      transform: translateY(-50%);
+      left: 8px;
+      width: 70px;
+      height: 70px;
+      border-radius: 50%;
+      background: radial-gradient(circle at 30% 30%, #dcdcdc, #444);
+      box-shadow:
+        inset -6px -6px 10px rgba(255,255,255,0.2),
+        inset 6px 6px 14px rgba(0,0,0,0.8),
+        0 12px 25px rgba(0,0,0,0.85),
+        0 -2px 8px rgba(255,255,255,0.06);
+      transition: all 0.5s ease;
+      z-index: 3;
+    }
+
+    .toggle-container.on .slider {
+      left: calc(100% - 70px - 8px);
+      background: radial-gradient(circle at 30% 30%, #00ff00, #004d00);
+      box-shadow:
+        inset -4px -4px 6px rgba(255,255,255,0.1),
+        inset 4px 4px 8px rgba(0,255,0,0.4),
+        0 0 40px rgba(0,255,0,0.7),
+        0 0 60px rgba(0,255,0,0.5);
+    }
+
+    .light {
+      width: 24px;
+      height: 24px;
+      border-radius: 50%;
+      background: #111;
+      transition: all 0.3s ease;
+      z-index: 1; /* Lower than slider */
+    }
+
+    .light.left {
+      background: red;
+      box-shadow: 0 0 18px rgba(255, 0, 0, 0.7);
+      animation: pulse-red 1.5s infinite;
+    }
+
+    .light.right {
+      background: #111;
+    }
+
+    .toggle-container.on .light.left {
+      background: #111;
+      box-shadow: none;
+      animation: none;
+    }
+
+    .toggle-container.on .light.right {
+      background: #00ff00;
+      box-shadow: 0 0 22px rgba(0, 255, 0, 0.8);
+      animation: pulse-green 1.5s infinite;
+    }
+
+    @keyframes pulse-red {
+      0%, 100% { box-shadow: 0 0 18px rgba(255, 0, 0, 0.7); }
+      50% { box-shadow: 0 0 28px rgba(255, 0, 0, 1); }
+    }
+
+    @keyframes pulse-green {
+      0%, 100% { box-shadow: 0 0 22px rgba(0, 255, 0, 0.7); }
+      50% { box-shadow: 0 0 32px rgba(0, 255, 0, 1); }
+    }
+
+    .frame {
+      margin-top: 40px;
+      padding: 24px 36px;
+      background: linear-gradient(145deg, #ffae42, #ff9800);
+      color: #111;
+      font-weight: 700;
+      font-size: 1.4rem;
+      border-radius: 20px;
+      box-shadow:
+        inset -4px -4px 12px rgba(255,255,255,0.15),
+        inset 4px 4px 12px rgba(0,0,0,0.25),
+        0 12px 30px rgba(0,0,0,0.4),
+        0 0 18px rgba(255,150,0,0.6);
+      opacity: 0;
+      transform: scale(0.9);
+      transition: all 0.6s ease;
+      pointer-events: none;
+      text-align: center;
+      max-width: 90%;
+      backdrop-filter: blur(6px);
+    }
+
+    .frame.show {
+      opacity: 1;
+      transform: scale(1);
+      pointer-events: auto;
+    }
+
+    @media (max-width: 500px) {
+      .toggle-container {
+        width: 130px;
+        height: 60px;
+        padding: 0 12px;
+      }
+
+      .slider {
+        width: 42px;
+        height: 42px;
+        left: 6px;
+      }
+
+      .toggle-container.on .slider {
+        left: calc(100% - 42px - 6px);
+      }
+
+      .light {
+        width: 14px;
+        height: 14px;
+      }
+
+      .frame {
+        font-size: 1rem;
+        padding: 16px 20px;
+        border-radius: 16px;
+      }
+    }
+  </style>
+</head>
+<body>
+
+<div class="toggle-container" id="toggle">
+  <div class="light left"></div>
+  <div class="slider"></div>
+  <div class="light right"></div>
+</div>
+
+<div class="frame" id="frameText">
+  Dark/Light Mode Toggle Design
+</div>
+
+<script>
+  const toggle = document.getElementById('toggle');
+  const body = document.body;
+  const frame = document.getElementById('frameText');
+
+  toggle.addEventListener('click', () => {
+    toggle.classList.toggle('on');
+    body.classList.toggle('light-mode');
+    frame.classList.toggle('show');
+  });
+</script>
+
+</body>
+</html>
